@@ -15,7 +15,7 @@ Réalisé par **Aya TIJINI** — MIAGE, EMSI.
 
 ---
 
-## 🔑 Identifiants de connexion
+## Identifiants de connexion
 
 | Login   | Password    | Profil |
 |---------|-------------|--------|
@@ -26,7 +26,7 @@ Ces deux comptes et un catalogue de **25 vêtements** (Femme / Homme, dont des a
 créés automatiquement au premier lancement (`lib/data/seed_data.dart`). On peut aussi **créer un compte**
 depuis l'écran de connexion, ou se connecter avec **Google / Apple**.
 
-## ▶️ Lancer le projet
+## Lancer le projet
 
 Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) 3.50 ou plus récent, et Google Chrome.
 
@@ -45,18 +45,18 @@ flutter run -d chrome -t tool/demo_main.dart
 
 **Version complète avec Firebase** (Firestore + IA Gemini) : le fichier `lib/firebase_options.dart`
 du dépôt est provisoire ; il faut le générer pour son propre projet Firebase (voir
-[Configuration Firebase](#-configuration-firebase)), puis :
+[Configuration Firebase](#configuration-firebase)), puis :
 
 ```bash
 flutter run -d chrome
 ```
 
-> 💡 Pour tester la livraison et le paiement : **Profil → Boutique → Activer la commande et le paiement**
+> Pour tester la livraison et le paiement : **Profil → Boutique → Activer la commande et le paiement**
 > (désactivé par défaut pour respecter le critère #4 de l'US#4), puis le bouton **Commander** apparaît dans le panier.
 
 ---
 
-## 📸 Captures d'écran
+## Captures d'écran
 
 ### Ouverture, connexion et inscription
 | Ouverture animée | Connexion | Inscription |
@@ -89,33 +89,33 @@ flutter run -d chrome
 
 ---
 
-## ✅ Fonctionnalités réalisées
+## Fonctionnalités réalisées
 
 | User Story | Statut | Détails |
 |---|---|---|
-| **US#1 [MVP] Login** | ✅ | HeaderBar avec le nom de l'application, champs *Login* / *Password* (obfusqué, bouton afficher/masquer), bouton *Se connecter*. Vérification en base ; en cas d'échec ou de champs vides : log dans la console + message, l'application reste fonctionnelle. |
-| **US#2 [MVP] Liste des vêtements** | ✅ | BottomNavigationBar *Acheter / Panier / Profil* (onglet actif d'une autre couleur). Liste déroulante récupérée de Firestore en temps réel : image, titre, taille, prix. Clic → détail. |
-| **US#3 [MVP] Détail** | ✅ | Image (galerie), titre, catégorie, taille, marque, prix. Boutons *Retour* et *Ajouter au panier* (ajout en base). |
-| **US#4 [MVP] Panier** | ✅ | Image, titre, taille, prix ; croix à droite pour retirer l'article ; total général mis à jour instantanément. Par défaut, **aucun autre bouton d'action**. |
-| **US#5 [MVP] Profil** | ✅ | Données lues en base : login (lecture seule), password (obfusqué), anniversaire, adresse, code postal (clavier numérique, chiffres uniquement), ville. Bouton *Valider* (sauvegarde en base) et *Se déconnecter* (retour au login). |
-| **US#6 Ajout d'un vêtement + IA** | ✅ | Bouton *Ajouter un vêtement* sur le profil. Formulaire : image, titre, catégorie (**non éditable, déterminée par l'IA** dès que l'image est choisie), taille, marque, prix (clavier numérique, chiffres uniquement). Bouton *Valider* → enregistrement en base. |
+| **US#1 [MVP] Login** | Fait | HeaderBar avec le nom de l'application, champs *Login* / *Password* (obfusqué, bouton afficher/masquer), bouton *Se connecter*. Vérification en base ; en cas d'échec ou de champs vides : log dans la console + message, l'application reste fonctionnelle. |
+| **US#2 [MVP] Liste des vêtements** | Fait | BottomNavigationBar *Acheter / Panier / Profil* (onglet actif d'une autre couleur). Liste déroulante récupérée de Firestore en temps réel : image, titre, taille, prix. Clic → détail. |
+| **US#3 [MVP] Détail** | Fait | Image (galerie), titre, catégorie, taille, marque, prix. Boutons *Retour* et *Ajouter au panier* (ajout en base). |
+| **US#4 [MVP] Panier** | Fait | Image, titre, taille, prix ; croix à droite pour retirer l'article ; total général mis à jour instantanément. Par défaut, **aucun autre bouton d'action**. |
+| **US#5 [MVP] Profil** | Fait | Données lues en base : login (lecture seule), password (obfusqué), anniversaire, adresse, code postal (clavier numérique, chiffres uniquement), ville. Bouton *Valider* (sauvegarde en base) et *Se déconnecter* (retour au login). |
+| **US#6 Ajout d'un vêtement + IA** | Fait | Bouton *Ajouter un vêtement* sur le profil. Formulaire : image, titre, catégorie (**non éditable, déterminée par l'IA** dès que l'image est choisie), taille, marque, prix (clavier numérique, chiffres uniquement). Bouton *Valider* → enregistrement en base. |
 
 ### Fonctionnalités en plus
-- 🎬 **Écran d'ouverture animé** : le cintre MIAGED surgit et se balance, le nom se déploie, puis deux battements avec des ondes.
-- 📝 **Inscription** (le compte est créé en base) et **connexion Google / Apple** (Firebase Authentication).
-- 🛍️ Accueil façon boutique de mode : onglets **FEMME / HOMME / SOLDES**, bandeau défilant, bannière plein écran
+- **Écran d'ouverture animé** : le cintre MIAGED surgit et se balance, le nom se déploie, puis deux battements avec des ondes.
+- **Inscription** (le compte est créé en base) et **connexion Google / Apple** (Firebase Authentication).
+- Accueil façon boutique de mode : onglets **FEMME / HOMME / SOLDES**, bandeau défilant, bannière plein écran
   animée (zoom lent, texte qui apparaît, indicateurs de progression), filtres par catégorie, grille qui apparaît en cascade.
-- 🏷️ **Soldes** : prix barré, nouveau prix en rouge et pourcentage de réduction.
-- 📏 Fiche produit : galerie avec zoom, **choix de la taille** (panneau de sélection si aucune taille n'est choisie),
+- **Soldes** : prix barré, nouveau prix en rouge et pourcentage de réduction.
+- Fiche produit : galerie avec zoom, **choix de la taille** (panneau de sélection si aucune taille n'est choisie),
   guide des tailles, sections dépliables.
-- 🚚 **Commande (option)** : livraison **à domicile**, **retrait en magasin** ou **point relais** ; paiement par
+- **Commande (option)** : livraison **à domicile**, **retrait en magasin** ou **point relais** ; paiement par
   **carte** (aperçu animé qui se retourne pour le CVV, contrôle de Luhn), **PayPal**, **Apple Pay**, **Google Pay**,
   **carte cadeau** ou **à la livraison** ; confirmation animée et historique « Mes commandes » dans le profil.
   > Le paiement est **simulé** : aucun débit n'est effectué, et seuls le réseau et les 4 derniers chiffres
   > de la carte sont enregistrés. Carte de test : `4242 4242 4242 4242`, date future, CVV `123`.
-- 🔴 Jauge « livraison offerte dès 50 € » et badge du nombre d'articles sur l'onglet *Panier*.
-- ✨ L'IA propose aussi un **titre** pour le vêtement et signale une photo qui ne montre **aucun vêtement**.
-- 📱 Interface responsive (mobile, tablette, navigateur) ; les animations en boucle respectent le réglage « réduire les animations ».
+- Jauge « livraison offerte dès 50 € » et badge du nombre d'articles sur l'onglet *Panier*.
+- L'IA propose aussi un **titre** pour le vêtement et signale une photo qui ne montre **aucun vêtement**.
+- Interface responsive (mobile, tablette, navigateur) ; les animations en boucle respectent le réglage « réduire les animations ».
 
 ### Design
 Identité propre à MIAGED, inspirée des codes des enseignes de prêt-à-porter : noir et blanc éditorial,
@@ -125,7 +125,7 @@ photos plein cadre et rouge réservé aux soldes. L'en-tête et le bandeau défi
 
 ---
 
-## 🤖 Partie IA (US#6)
+## Partie IA (US#6)
 
 - **Modèle** : `gemini-3.8-flash` (multimodal, utilisable sans facturation) via
   [Firebase AI Logic](https://firebase.google.com/docs/ai-logic) et la *Gemini Developer API*.
@@ -142,7 +142,7 @@ photos plein cadre et rouge réservé aux soldes. L'en-tête et le bandeau défi
 
 ---
 
-## 🗂️ Architecture
+## Architecture
 
 ```
 lib/
@@ -180,7 +180,7 @@ Les comptes Google / Apple sont stockés sous `users/{uid Firebase}` (login = ad
 
 ---
 
-## 🔥 Configuration Firebase
+## Configuration Firebase
 
 1. Sur <https://console.firebase.google.com>, créer un projet (le plan gratuit *Spark* suffit).
 2. **Firestore Database** → *Créer une base de données* → coller les règles de [`firestore.rules`](firestore.rules).
@@ -200,7 +200,7 @@ Les comptes Google / Apple sont stockés sous `users/{uid Firebase}` (login = ad
 
 ---
 
-## 🧪 Tests
+## Tests
 
 ```bash
 flutter analyze
@@ -214,7 +214,7 @@ flutter test
   connexion Google et tunnel de commande complet.
 - Les tests sont lancés automatiquement par GitHub Actions à chaque push (`.github/workflows/ci.yml`).
 
-## ⚠️ Limites connues
+## Limites connues
 - Les mots de passe sont stockés en clair dans Firestore, comme dans le modèle fourni par l'énoncé
   (en production : Firebase Authentication).
 - Les règles Firestore sont ouvertes pour la même raison (pas d'utilisateur Firebase identifiable).
