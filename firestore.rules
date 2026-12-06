@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Règles volontairement ouvertes pour le TP : l'énoncé impose une
+// authentification "maison" (collection users) et non Firebase Auth,
+// les règles ne peuvent donc pas identifier l'utilisateur connecté.
+// En production il faudrait passer par Firebase Authentication.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if true;
+      match /cart/{itemId} {
+        allow read, write: if true;
+      }
+    }
+    match /clothes/{clothingId} {
+      allow read: if true;
+      // Un vêtement doit avoir tous ses champs et un prix positif.
+      allow create: if request.resource.data.keys().hasAll(
+                         ['title', 'category', 'size', 'brand', 'price', 'image'])
+                    && request.resource.data.price is number
+                    && request.resource.data.price > 0;
+      allow update, delete: if false;
+    }
+  }
+}
