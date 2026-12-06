@@ -538,13 +538,20 @@ class _StepIndicator extends StatelessWidget {
       child: Row(
         children: [
           for (var i = 0; i < labels.length; i++) ...[
-            Text(
-              '${i + 1}  ${labels[i]}',
-              style: AppTheme.label(
-                size: 10,
-                letterSpacing: 1.6,
-                weight: i == step ? FontWeight.w700 : FontWeight.w400,
-                color: i <= step ? AppColors.ink : AppColors.muted,
+            // Libellés souples : abrégés plutôt que de déborder sur petit écran.
+            Flexible(
+              flex: 3,
+              child: Text(
+                '${i + 1}  ${labels[i]}',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.label(
+                  size: 10,
+                  letterSpacing: 1.6,
+                  weight: i == step ? FontWeight.w700 : FontWeight.w400,
+                  color: i <= step ? AppColors.ink : AppColors.muted,
+                ),
               ),
             ),
             if (i < labels.length - 1)

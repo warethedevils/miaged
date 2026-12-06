@@ -448,30 +448,32 @@ class _TotalBar extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'TOTAL GÉNÉRAL',
-                    style: AppTheme.label(
-                      size: 12,
-                      weight: FontWeight.w700,
-                      letterSpacing: 2.4,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'TOTAL GÉNÉRAL',
+                      style: AppTheme.label(
+                        size: 12,
+                        weight: FontWeight.w700,
+                        letterSpacing: 2.4,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '$count article${count > 1 ? 's' : ''} · TVA incluse',
-                    style: AppTheme.label(
-                      size: 11,
-                      color: AppColors.muted,
-                      letterSpacing: 0.4,
+                    const SizedBox(height: 2),
+                    Text(
+                      '$count article${count > 1 ? 's' : ''} · TVA incluse',
+                      style: AppTheme.label(
+                        size: 11,
+                        color: AppColors.muted,
+                        letterSpacing: 0.4,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 12),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (child, animation) => FadeTransition(

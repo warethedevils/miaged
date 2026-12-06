@@ -97,6 +97,14 @@ Future<void> _pumpApp(
       showSplash: false,
     ),
   );
+  await _settle(tester);
+}
+
+/// Laisse se terminer les animations, y compris les apparitions différées
+/// (flutter_animate) qui reposent sur des minuteries.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(const Duration(seconds: 3));
   await tester.pumpAndSettle();
 }
 
@@ -104,14 +112,14 @@ Future<void> _login(WidgetTester tester, String login, String password) async {
   await tester.enterText(find.byKey(const Key('login-field')), login);
   await tester.enterText(find.byKey(const Key('password-field')), password);
   await tester.tap(find.text('Se connecter'));
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 /// Ajoute le premier vêtement (taille unique) au panier depuis sa fiche.
@@ -238,8 +246,7 @@ void main() {
     expect(find.text('Jean droit brut'), findsOneWidget);
     expect(find.text('PANTALON'), findsOneWidget);
     expect(find.text('DIESEL'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Retour'));
     await _addJeanToCart(tester);
     final cart = await firestore
         .collection('users')

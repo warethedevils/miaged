@@ -8,16 +8,10 @@ import 'price_tag.dart';
 /// Vignette produit façon catalogue de mode : grande photo sans cadre,
 /// nom en majuscules, tailles et prix. La photo zoome au survol (web).
 class ProductTile extends StatefulWidget {
-  const ProductTile({
-    super.key,
-    required this.clothing,
-    required this.onTap,
-    this.imageAspectRatio = 3 / 4,
-  });
+  const ProductTile({super.key, required this.clothing, required this.onTap});
 
   final Clothing clothing;
   final VoidCallback onTap;
-  final double imageAspectRatio;
 
   @override
   State<ProductTile> createState() => _ProductTileState();
@@ -39,8 +33,9 @@ class _ProductTileState extends State<ProductTile> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: widget.imageAspectRatio,
+            // La photo prend toute la hauteur laissée par les textes :
+            // la vignette ne déborde jamais, quelle que soit la police.
+            Expanded(
               child: Stack(
                 fit: StackFit.expand,
                 children: [
