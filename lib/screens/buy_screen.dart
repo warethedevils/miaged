@@ -11,7 +11,7 @@ import '../theme/app_theme.dart';
 import '../utils/routes.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/ken_burns_image.dart';
-import '../widgets/marquee.dart';
+import '../widgets/shop_chrome.dart';
 import '../widgets/miaged_logo.dart';
 import '../widgets/product_tile.dart';
 import 'clothing_detail_screen.dart';
@@ -102,19 +102,7 @@ class _BuyScreenState extends State<BuyScreen> {
               key: ValueKey('${_section.name}-$_category'),
               slivers: [
                 SliverToBoxAdapter(
-                  child: Marquee(
-                    text:
-                        'SOLDES JUSQU\'À -40 %     •     LIVRAISON OFFERTE DÈS 50 €     •     '
-                        'RETRAIT GRATUIT EN MAGASIN     •     RETOURS SOUS 30 JOURS',
-                    style: AppTheme.label(
-                      size: 11,
-                      color: Colors.white,
-                      letterSpacing: 2,
-                    ),
-                    background: _section == ShopSection.sale
-                        ? AppColors.sale
-                        : AppColors.ink,
-                  ),
+                  child: PromoMarquee(sale: _section == ShopSection.sale),
                 ),
                 SliverToBoxAdapter(child: _HeroCarousel(section: _section)),
                 SliverToBoxAdapter(
@@ -212,42 +200,13 @@ class _SectionTabs extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (final section in ShopSection.values)
-            InkWell(
+            HeaderTab(
+              label: section.label,
+              selected: section == selected,
+              color: section == ShopSection.sale
+                  ? AppColors.sale
+                  : AppColors.ink,
               onTap: () => onSelected(section),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 250),
-                      style: AppTheme.label(
-                        size: 13,
-                        letterSpacing: 2.6,
-                        weight: section == selected
-                            ? FontWeight.w700
-                            : FontWeight.w400,
-                        color: section == ShopSection.sale
-                            ? AppColors.sale
-                            : (section == selected
-                                  ? AppColors.ink
-                                  : AppColors.muted),
-                      ),
-                      child: Text(section.label),
-                    ),
-                    const SizedBox(height: 6),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                      height: 2,
-                      width: section == selected ? 28 : 0,
-                      color: section == ShopSection.sale
-                          ? AppColors.sale
-                          : AppColors.ink,
-                    ),
-                  ],
-                ),
-              ),
             ),
         ],
       ),
