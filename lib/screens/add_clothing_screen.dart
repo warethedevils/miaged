@@ -337,12 +337,11 @@ class _ImagePickerArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return AspectRatio(
       aspectRatio: 4 / 3,
       child: Material(
-        color: colors.primaryContainer.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.mist,
+        borderRadius: BorderRadius.zero,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -353,7 +352,7 @@ class _ImagePickerArea extends StatelessWidget {
                     Icon(
                       Icons.add_a_photo_outlined,
                       size: 48,
-                      color: colors.primary,
+                      color: AppColors.ink,
                     ),
                     const SizedBox(height: 8),
                     const Text(
