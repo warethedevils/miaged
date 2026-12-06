@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:miaged/data/seed_data.dart';
 import 'package:miaged/models/app_user.dart';
 import 'package:miaged/models/cart_item.dart';
+import 'package:miaged/models/order.dart';
 import 'package:miaged/repositories/cart_repository.dart';
 import 'package:miaged/repositories/clothing_repository.dart';
+import 'package:miaged/repositories/order_repository.dart';
 import 'package:miaged/repositories/user_repository.dart';
 
 void main() {
@@ -86,19 +88,98 @@ void main() {
 
   test('CartRepository ajoute, retire et calcule le total', () async {
     final cart = CartRepository(firestore);
-    await cart.add('user1', seedClothes[0]); // 14,90 €
-    await cart.add('user1', seedClothes[3]); // 39,99 €
+    final coat = seedClothes[0]; // 129,00 €
+    final dress = seedClothes[3]; // 39,99 €
+    await cart.add('user1', coat, size: 'M');
+    await cart.add('user1', dress);
 
     var items = await cart.watch('user1').first;
     expect(items, hasLength(2));
-    expect(cartTotal(items), closeTo(54.89, 0.001));
+    expect(cartTotal(items), closeTo(168.99, 0.001));
+    expect(items.firstWhere((i) => i.clothingId == coat.id).size, 'M');
 
-    await cart.remove('user1', items.first.id);
+    await cart.remove(
+      'user1',
+      items.firstWhere((i) => i.clothingId == coat.id).id,
+    );
     items = await cart.watch('user1').first;
     expect(items, hasLength(1));
     expect(cartTotal(items), closeTo(39.99, 0.001));
 
     // Le panier d'un autre utilisateur n'est pas affecté.
     expect(await cart.watch('user2').first, isEmpty);
+  });
+
+  group('inscription et comptes Google / Apple', () {
+    test('register crée un compte qui peut ensuite se connecter', () async {
+      final users = UserRepository(firestore);
+      await users.register(
+        const AppUser(
+          id: 'nadia',
+          login: 'nadia',
+          password: 'secret1',
+          city: 'Rabat',
+        ),
+      );
+      final user = await users.authenticate('nadia', 'secret1');
+      expect(user?.city, 'Rabat');
+    });
+
+    test('register refuse un login déjà utilisé', () async {
+      expect(
+        () => UserRepository(firestore).register(
+          const AppUser(id: 'user1', login: 'user1', password: 'autre'),
+        ),
+        throwsA(isA<LoginAlreadyUsedException>()),
+      );
+    });
+
+    test('upsertSocialUser crée le profil une seule fois', () async {
+      final users = UserRepository(firestore);
+      final first = await users.upsertSocialUser(
+        uid: 'uid-42',
+        email: 'yasmine@gmail.com',
+        displayName: 'Yasmine B.',
+        provider: AuthProviders.google,
+      );
+      await users.update(first.copyWith(city: 'Fès'));
+      final again = await users.upsertSocialUser(
+        uid: 'uid-42',
+        email: 'yasmine@gmail.com',
+        displayName: 'Yasmine B.',
+        provider: AuthProviders.google,
+      );
+      expect(again.city, 'Fès');
+      expect(again.greetingName, 'Yasmine');
+      // Pas de mot de passe : impossible de se connecter par login / password.
+      expect(await users.authenticate('yasmine@gmail.com', ''), isNull);
+    });
+  });
+
+  test('OrderRepository enregistre la commande et vide le panier', () async {
+    final cart = CartRepository(firestore);
+    await cart.add('user1', seedClothes[1]);
+    final items = await cart.watch('user1').first;
+
+    final order = await OrderRepository(firestore).place(
+      'user1',
+      ShopOrder(
+        id: '',
+        items: items,
+        delivery: DeliveryMethod.store,
+        deliveryAddress: 'MIAGED Rabat',
+        payment: PaymentMethod.card,
+        paymentDetail: 'Visa •••• 4242',
+        subtotal: cartTotal(items),
+        shipping: 0,
+      ),
+    );
+
+    expect(order.reference, startsWith('MG-'));
+    expect(await cart.watch('user1').first, isEmpty);
+    final orders = await OrderRepository(firestore).watch('user1').first;
+    expect(orders, hasLength(1));
+    expect(orders.single.paymentDetail, 'Visa •••• 4242');
+    expect(orders.single.total, closeTo(seedClothes[1].price, 0.001));
   });
 }

@@ -38,6 +38,45 @@ class UserRepository {
     return user;
   }
 
+  /// Crée un nouveau compte (inscription).
+  ///
+  /// Lève [LoginAlreadyUsedException] si le login est déjà pris.
+  Future<AppUser> register(AppUser user) async {
+    final login = user.login.trim();
+    final doc = _users.doc(login);
+    await _firestore.runTransaction((transaction) async {
+      final existing = await transaction.get(doc);
+      if (existing.exists) throw LoginAlreadyUsedException(login);
+      transaction.set(doc, user.toMap());
+    });
+    _log('Inscription réussie : "$login".');
+    return AppUser.fromMap(login, user.toMap());
+  }
+
+  /// Crée ou met à jour le profil d'un utilisateur connecté via Google
+  /// ou Apple (le document est identifié par l'uid Firebase Auth).
+  Future<AppUser> upsertSocialUser({
+    required String uid,
+    required String email,
+    required String displayName,
+    required String provider,
+  }) async {
+    final doc = _users.doc(uid);
+    final existing = await doc.get();
+    if (existing.exists) return AppUser.fromSnapshot(existing);
+
+    final user = AppUser(
+      id: uid,
+      login: email.isNotEmpty ? email : uid,
+      password: '',
+      displayName: displayName,
+      provider: provider,
+    );
+    await doc.set(user.toMap());
+    _log('Compte $provider créé pour "${user.login}".');
+    return user;
+  }
+
   /// Relit le profil depuis la base (données toujours à jour).
   Future<AppUser?> fetch(String id) async {
     final doc = await _users.doc(id).get();
@@ -63,4 +102,14 @@ class UserRepository {
   }
 
   void _log(String message) => developer.log(message, name: 'MIAGED.auth');
+}
+
+/// Le login choisi à l'inscription appartient déjà à un autre compte.
+class LoginAlreadyUsedException implements Exception {
+  const LoginAlreadyUsedException(this.login);
+
+  final String login;
+
+  @override
+  String toString() => 'Le login "$login" est déjà utilisé.';
 }

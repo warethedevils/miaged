@@ -3,27 +3,42 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-/// Affiche l'image d'un vêtement, qu'elle soit une URL ou un data URI base64.
+import '../theme/app_theme.dart';
+
+/// Affiche l'image d'un vêtement, qu'elle soit une URL ou un data URI base64,
+/// avec un fondu à l'apparition.
 class ClothingImage extends StatelessWidget {
   const ClothingImage(
     this.source, {
     super.key,
     this.fit = BoxFit.cover,
     this.borderRadius = BorderRadius.zero,
+    this.alignment = Alignment.center,
   });
 
   final String source;
   final BoxFit fit;
   final BorderRadius borderRadius;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: borderRadius,
       child: ColoredBox(
-        color: const Color(0xFFF1ECE8),
+        color: AppColors.mist,
         child: SizedBox.expand(child: _buildImage()),
       ),
+    );
+  }
+
+  Widget _fadeIn(BuildContext context, Widget child, int? frame, bool sync) {
+    if (sync) return child;
+    return AnimatedOpacity(
+      opacity: frame == null ? 0 : 1,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOut,
+      child: child,
     );
   }
 
@@ -33,7 +48,9 @@ class ClothingImage extends StatelessWidget {
       return Image.memory(
         bytes,
         fit: fit,
+        alignment: alignment,
         gaplessPlayback: true,
+        frameBuilder: _fadeIn,
         errorBuilder: (_, _, _) => const _Placeholder(),
       );
     }
@@ -41,11 +58,10 @@ class ClothingImage extends StatelessWidget {
       return Image.network(
         source,
         fit: fit,
+        alignment: alignment,
         // Sur le web, repli sur une balise <img> si le serveur refuse le CORS.
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        loadingBuilder: (context, child, progress) => progress == null
-            ? child
-            : const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        frameBuilder: _fadeIn,
         errorBuilder: (_, _, _) => const _Placeholder(),
       );
     }
@@ -71,7 +87,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: Icon(Icons.checkroom_outlined, size: 40, color: Colors.black26),
+      child: Icon(Icons.checkroom_outlined, size: 36, color: Colors.black26),
     );
   }
 }

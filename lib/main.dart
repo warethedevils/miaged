@@ -3,11 +3,13 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/seed_data.dart';
 import 'firebase_options.dart';
 import 'services/clothing_classifier.dart';
+import 'services/social_auth_service.dart';
 
 /// Jeton de debug App Check (optionnel) :
 /// `flutter run --dart-define=APP_CHECK_DEBUG_TOKEN=xxxx`.
@@ -26,9 +28,15 @@ Future<void> main() async {
 
   final firestore = FirebaseFirestore.instance;
   await DatabaseSeeder(firestore).seedIfEmpty();
+  final preferences = await SharedPreferences.getInstance();
 
   runApp(
-    MiagedApp(firestore: firestore, classifier: GeminiClothingClassifier()),
+    MiagedApp(
+      firestore: firestore,
+      classifier: GeminiClothingClassifier(),
+      socialAuth: FirebaseSocialAuthService(),
+      preferences: preferences,
+    ),
   );
 }
 

@@ -11,8 +11,9 @@ qui reconnaît automatiquement la catégorie d'un vêtement à partir de sa phot
 | `user1` | `password1` |
 | `user2` | `password2` |
 
-Ces comptes (et un catalogue de 12 vêtements) sont créés automatiquement au premier
-lancement si la base est vide (`lib/data/seed_data.dart`).
+Ces comptes (et un catalogue de 25 vêtements Femme / Homme, dont des articles soldés)
+sont créés automatiquement au premier lancement (`lib/data/seed_data.dart`).
+On peut aussi **créer un compte** depuis l'écran de connexion, ou se connecter avec **Google / Apple**.
 
 ## ✅ Fonctionnalités réalisées
 
@@ -20,17 +21,34 @@ lancement si la base est vide (`lib/data/seed_data.dart`).
 |---|---|---|
 | **US#1 [MVP] Login** | ✅ | HeaderBar « MIAGED », champs *Login* / *Password* (obfusqué, bouton afficher/masquer), bouton *Se connecter*. Vérification en base ; en cas d'échec ou de champs vides : log console + message, l'app reste fonctionnelle. |
 | **US#2 [MVP] Liste des vêtements** | ✅ | BottomNavigationBar *Acheter / Panier / Profil* (onglet actif d'une autre couleur). Liste déroulante (grille responsive) récupérée de Firestore en temps réel : image, titre, taille, prix. Clic → détail. |
-| **US#3 [MVP] Détail** | ✅ | Image, titre, catégorie, taille, marque, prix. Boutons *Retour* et *Ajouter au panier* (ajout en base). |
-| **US#4 [MVP] Panier** | ✅ | Image, titre, taille, prix, croix à droite pour retirer l'article ; total général mis à jour instantanément. Aucun autre bouton d'action. |
+| **US#3 [MVP] Détail** | ✅ | Galerie d'images, titre, catégorie, taille, marque, prix. Choix de la taille. Boutons *Retour* et *Ajouter au panier* (ajout en base). |
+| **US#4 [MVP] Panier** | ✅ | Image, titre, taille choisie, prix, croix à droite pour retirer l'article ; total général mis à jour instantanément. Par défaut, **aucun autre bouton d'action** (conforme au MVP). |
 | **US#5 [MVP] Profil** | ✅ | Données lues en base : login (lecture seule), password (obfusqué), anniversaire (sélecteur de date), adresse, code postal (clavier numérique, chiffres uniquement), ville. Bouton *Valider* (sauvegarde en base) et *Se déconnecter* (retour au login). |
 | **US#6 Ajout d'un vêtement + IA** | ✅ | Bouton *Ajouter un vêtement* sur le profil. Formulaire : image, titre, catégorie (**non éditable, déterminée par l'IA** dès que l'image est choisie), taille, marque, prix (clavier numérique, chiffres uniquement). Bouton *Valider* → enregistrement en base. |
 
 ### Bonus
-- 🏷️ Filtre par catégorie sur la page *Acheter*.
-- 🔴 Badge sur l'onglet *Panier* avec le nombre d'articles.
+- 🎬 **Écran d'ouverture animé** : le monogramme MIAGED se dessine, rebondit et émet des ondes, puis le nom apparaît lettre par lettre.
+- 📝 **Inscription** (création du compte en base) et **connexion Google / Apple** (Firebase Authentication).
+- 🛍️ Accueil façon boutique de mode : onglets **FEMME / HOMME / SOLDES**, bandeau défilant, bannière plein écran
+  animée (zoom lent, texte qui apparaît, indicateurs façon « stories »), filtres par catégorie, grille qui apparaît en cascade.
+- 🏷️ **Soldes** : prix barré, nouveau prix en rouge et pourcentage de réduction.
+- 📏 Fiche produit : galerie avec zoom, **choix de la taille** (panneau de sélection si aucune taille n'est choisie),
+  guide des tailles, sections dépliables (composition, livraison et retours).
+- 🚚 **Commande (option)** : livraison **à domicile**, **retrait en magasin** ou **point relais** ; paiement par
+  **carte** (aperçu animé qui se retourne pour le CVV, contrôle de Luhn), **PayPal**, **Apple Pay**, **Google Pay**,
+  **carte cadeau** ou **à la livraison** ; confirmation animée et historique « Mes commandes » dans le profil.
+  > Le paiement est **simulé** : aucun débit, et seuls le réseau et les 4 derniers chiffres de la carte sont enregistrés.
+  > Pour respecter le critère #4 de l'US#4, le bouton « Commander » est **masqué par défaut** :
+  > il s'active dans **Profil → Boutique → Activer la commande et le paiement**.
+- 🔴 Jauge « livraison offerte dès 50 € » et badge sur l'onglet *Panier*.
 - ✨ L'IA propose aussi un **titre** pour le vêtement et détecte si la photo ne contient **aucun vêtement**.
-- 📱 Interface responsive (mobile, tablette, navigateur), Material 3, animations Hero.
-- 🧪 Tests unitaires et tests d'interface (parcours complet login → panier → profil).
+- 📱 Interface responsive (mobile, tablette, navigateur), respect du réglage « réduire les animations ».
+- 🧪 Tests unitaires et tests d'interface (connexion, inscription, Google, rayons, tailles, panier, profil, commande).
+
+### Design
+Identité propre à MIAGED, inspirée des codes des grandes enseignes de prêt-à-porter : noir et blanc
+éditorial, typographie **Bodoni Moda** (titres) et **Jost** (interface), majuscules espacées, boutons
+rectangulaires, photos plein cadre et rouge réservé aux soldes.
 
 ## 🤖 Partie IA (US#6)
 
@@ -53,24 +71,29 @@ et stockées en base64 dans Firestore (pas besoin de Firebase Storage, qui exige
 lib/
 ├── main.dart                 # Initialisation Firebase, App Check, données initiales
 ├── app.dart                  # MaterialApp + injection des dépendances (provider)
-├── models/                   # AppUser, Clothing, CartItem (+ conversion Firestore)
-├── repositories/             # Accès Firestore : users, clothes, users/{id}/cart
-├── services/                 # IA : ClothingClassifier (Gemini)
-├── state/                    # SessionController (utilisateur connecté)
-├── screens/                  # Un écran par User Story
-├── widgets/                  # Composants réutilisables (image, chips, état vide)
+├── models/                   # AppUser, Clothing, CartItem, ShopOrder (+ conversion Firestore)
+├── repositories/             # Accès Firestore : utilisateurs, vêtements, panier, commandes
+├── services/                 # IA (Gemini) et connexion Google / Apple
+├── state/                    # Session, préférences, onglet actif
+├── screens/                  # Ouverture, connexion, inscription, accueil, fiche, panier, commande, profil
+├── widgets/                  # Logo animé, vignette produit, image Ken Burns, bandeau défilant, prix…
 ├── data/seed_data.dart       # Comptes et catalogue de démonstration
-├── theme/app_theme.dart      # Thème Material 3
-└── utils/formatters.dart     # Prix, dates, filtre de saisie
+├── theme/app_theme.dart      # Identité visuelle (couleurs, polices, composants)
+└── utils/                    # Prix, dates, validation des cartes, transitions
+tool/demo_main.dart           # Mode démo hors ligne (base en mémoire, IA et Google simulés)
 ```
 
 **Modèle de données Firestore**
 
 ```
-users/{login}            login, password, birthday, address, postalCode, city
-users/{login}/cart/{id}  clothingId, title, size, price, image, addedAt
-clothes/{id}             title, category, size, brand, price, image, createdBy, createdAt
+users/{login}              login, password, birthday, address, postalCode, city, provider, displayName
+users/{login}/cart/{id}    clothingId, title, brand, size (taille choisie), price, image, addedAt
+users/{login}/orders/{id}  items, delivery, deliveryAddress, payment, paymentDetail, subtotal, shipping, total
+clothes/{id}               title, category, gender, size, sizes, brand, price, oldPrice, image, createdBy, createdAt
+meta/catalogue             version du catalogue de démonstration
 ```
+
+Les comptes Google / Apple sont stockés sous `users/{uid Firebase}` (login = adresse e-mail).
 
 ## 🚀 Installation
 
@@ -80,7 +103,9 @@ Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) 3.50+, un c
 1. Sur <https://console.firebase.google.com>, créer un projet (le plan gratuit *Spark* suffit).
 2. **Firestore Database** → *Créer une base de données* → coller les règles de [`firestore.rules`](firestore.rules).
 3. **AI Services → AI Logic** → *Get started* → choisir **Gemini Developer API**.
-4. Lier l'application Flutter au projet :
+4. **Authentication → Sign-in method** : activer **Google** (gratuit). Pour **Apple**, un compte
+   Apple Developer est nécessaire ; sans lui, le bouton affiche un message explicite.
+5. Lier l'application Flutter au projet :
    ```bash
    npm install -g firebase-tools
    dart pub global activate flutterfire_cli
@@ -92,6 +117,12 @@ Prérequis : [Flutter](https://docs.flutter.dev/get-started/install) 3.50+, un c
 ```bash
 flutter pub get
 flutter run -d chrome           # ou un émulateur Android / iOS
+```
+
+**Sans projet Firebase**, le mode démo lance toute l'interface avec une base en mémoire
+(l'IA et la connexion Google / Apple y sont simulées) :
+```bash
+flutter run -d chrome -t tool/demo_main.dart
 ```
 
 ### 3. App Check (obligatoire pour l'IA)
@@ -108,14 +139,18 @@ flutter analyze
 flutter test                    # ou : flutter test --platform chrome
 ```
 
-- `test/unit/` : formatage, dépôts Firestore (avec `fake_cloud_firestore`), analyse de la réponse de l'IA.
-- `test/widget/` : critères d'acceptance des US#1 à US#5 (login vide/erroné, liste, détail, ajout et
-  suppression du panier, total, modification du profil, déconnexion).
+- `test/unit/` : formatage, dépôts Firestore (avec `fake_cloud_firestore`), inscription, comptes Google,
+  commandes, soldes, frais de livraison, validation des cartes, analyse de la réponse de l'IA.
+- `test/widget/` : critères d'acceptance des US#1 à US#5 (login vide/erroné, liste, rayons, détail,
+  choix de la taille, panier sans bouton de paiement, total, profil, déconnexion), inscription,
+  connexion Google, et tunnel de commande complet.
+- Les tests sont aussi lancés automatiquement par GitHub Actions à chaque push (`.github/workflows/ci.yml`).
 
 ## ⚠️ Limites connues
 - Les mots de passe sont stockés en clair dans Firestore, comme dans le modèle fourni par l'énoncé
   (en production : Firebase Authentication).
 - Les règles Firestore sont ouvertes pour la même raison (pas d'utilisateur Firebase identifiable).
+- Le paiement est une simulation pédagogique : aucun prestataire de paiement réel n'est appelé.
 
 ---
 Photos : [Unsplash](https://unsplash.com) (licence Unsplash).

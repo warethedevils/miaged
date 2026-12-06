@@ -14,24 +14,29 @@ class CartItem {
     required this.size,
     required this.price,
     required this.image,
+    this.brand = '',
     DateTime? addedAt,
   }) : addedAt = addedAt ?? DateTime.now();
 
   final String id;
   final String clothingId;
   final String title;
+
+  /// Taille choisie par l'utilisateur.
   final String size;
   final double price;
   final String image;
+  final String brand;
   final DateTime addedAt;
 
-  factory CartItem.fromClothing(Clothing clothing) => CartItem(
+  factory CartItem.fromClothing(Clothing clothing, {String? size}) => CartItem(
     id: '',
     clothingId: clothing.id,
     title: clothing.title,
-    size: clothing.size,
+    size: size ?? clothing.size,
     price: clothing.price,
     image: clothing.image,
+    brand: clothing.brand,
   );
 
   factory CartItem.fromMap(String id, Map<String, dynamic> data) {
@@ -43,6 +48,7 @@ class CartItem {
       size: (data['size'] as String?) ?? '-',
       price: (data['price'] as num?)?.toDouble() ?? 0,
       image: (data['image'] as String?) ?? '',
+      brand: (data['brand'] as String?) ?? '',
       // Un timestamp serveur en attente est lu comme null : l'article
       // vient d'être ajouté, on le place donc en fin de liste.
       addedAt: addedAt is Timestamp ? addedAt.toDate() : DateTime.now(),
@@ -58,6 +64,7 @@ class CartItem {
     'size': size,
     'price': price,
     'image': image,
+    'brand': brand,
     'addedAt': FieldValue.serverTimestamp(),
   };
 }

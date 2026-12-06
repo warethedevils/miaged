@@ -11,6 +11,11 @@ service cloud.firestore {
       match /cart/{itemId} {
         allow read, write: if true;
       }
+      // Une commande validée ne peut plus être modifiée.
+      match /orders/{orderId} {
+        allow read, create: if true;
+        allow update, delete: if false;
+      }
     }
     match /clothes/{clothingId} {
       allow read: if true;
@@ -19,7 +24,13 @@ service cloud.firestore {
                          ['title', 'category', 'size', 'brand', 'price', 'image'])
                     && request.resource.data.price is number
                     && request.resource.data.price > 0;
-      allow update, delete: if false;
+      // Seul le catalogue de démonstration est mis à jour (nouvelle version).
+      allow update: if clothingId.matches('seed-.*');
+      allow delete: if false;
+    }
+    // Version du catalogue de démonstration.
+    match /meta/{document} {
+      allow read, write: if true;
     }
   }
 }

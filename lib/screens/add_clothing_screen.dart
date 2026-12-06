@@ -9,6 +9,7 @@ import '../models/clothing.dart';
 import '../repositories/clothing_repository.dart';
 import '../services/clothing_classifier.dart';
 import '../state/session_controller.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 
 /// US#6 : ajout d'un nouveau vêtement.
@@ -35,6 +36,9 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
   bool _analyzing = false;
   String? _analysisError;
   bool _saving = false;
+
+  /// Rayon dans lequel le vêtement sera proposé.
+  String _gender = Genders.women;
 
   /// Incrémenté à chaque nouvelle photo pour ignorer les analyses obsolètes.
   int _analysisRequest = 0;
@@ -167,6 +171,7 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
           brand: _brand.text.trim(),
           price: parsePrice(_price.text)!,
           image: 'data:$_mimeType;base64,${base64Encode(_imageBytes!)}',
+          gender: _gender,
           createdBy: user?.login,
         ),
       );
@@ -236,6 +241,34 @@ class _AddClothingScreenState extends State<AddClothingScreen> {
                     prefixIcon: Icon(Icons.auto_awesome),
                     suffixIcon: Icon(Icons.lock, size: 18),
                   ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    for (final gender in Genders.all) ...[
+                      Expanded(
+                        child: ChoiceChip(
+                          label: SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              gender.toUpperCase(),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          selected: _gender == gender,
+                          labelStyle: AppTheme.label(
+                            size: 12,
+                            weight: FontWeight.w600,
+                            color: _gender == gender
+                                ? Colors.white
+                                : AppColors.ink,
+                          ),
+                          onSelected: (_) => setState(() => _gender = gender),
+                        ),
+                      ),
+                      if (gender != Genders.all.last) const SizedBox(width: 10),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 14),
                 TextFormField(

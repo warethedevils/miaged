@@ -23,8 +23,9 @@ class CartRepository {
     });
   }
 
-  Future<void> add(String userId, Clothing clothing) =>
-      _cart(userId).add(CartItem.fromClothing(clothing).toMap());
+  /// Ajoute un vêtement dans la taille choisie (par défaut sa taille unique).
+  Future<void> add(String userId, Clothing clothing, {String? size}) =>
+      _cart(userId).add(CartItem.fromClothing(clothing, size: size).toMap());
 
   Future<void> remove(String userId, String cartItemId) =>
       _cart(userId).doc(cartItemId).delete();
